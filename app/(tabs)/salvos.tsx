@@ -320,6 +320,26 @@ const alturaLinha = alturaCard + 9;
                   )}
                 </Pressable>
 
+                {item.origem && (
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      styles.iconeOrigem,
+                      { backgroundColor: item.origem === "tiktok" ? "#161616" : "#25D366" },
+                    ]}
+                  >
+                    {item.origem === "tiktok" ? (
+                      <>
+                        <Ionicons name="logo-tiktok" size={18} color="#25F4EE" style={{ position: "absolute", transform: [{ translateX: -1 }, { translateY: -1 }] }} />
+                        <Ionicons name="logo-tiktok" size={18} color="#FE2C55" style={{ position: "absolute", transform: [{ translateX: 1 }, { translateY: 1 }] }} />
+                        <Ionicons name="logo-tiktok" size={18} color="#FFFFFF" />
+                      </>
+                    ) : (
+                      <Ionicons name="logo-whatsapp" size={21} color="#FFFFFF" />
+                    )}
+                  </View>
+                )}
+
                 <View style={styles.acoesArquivo}>
                   <Pressable
                     style={styles.compartilhar}
@@ -626,6 +646,17 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  iconeOrigem: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
