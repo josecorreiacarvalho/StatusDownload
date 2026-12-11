@@ -9,10 +9,10 @@ import {
   Pressable,
   FlatList,
   Modal,
-  Alert,
   ActivityIndicator,
 } from "react-native";
 
+import Alerta from "../../components/Alerta";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
@@ -111,6 +111,12 @@ export default function Salvos() {
   const [carregando, setCarregando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
+  const [alerta, setAlerta] = useState<{
+    titulo?: string;
+    mensagem: string;
+    tipo: "erro" | "aviso" | "confirmacao";
+    aoConfirmar?: () => void;
+  } | null>(null);
 
   const totalFotos = arquivos.filter(
     (arquivo) => arquivo.tipo === "foto"
@@ -141,6 +147,7 @@ export default function Salvos() {
 
       return () => {
         setVisualizar(null);
+        setAlerta(null);
       };
     }, [carregarArquivos])
   );
@@ -154,10 +161,10 @@ export default function Salvos() {
       const disponivel = await Sharing.isAvailableAsync();
 
       if (!disponivel) {
-        Alert.alert(
-          "StatusDownload",
-          "Compartilhamento indisponível."
-        );
+        setAlerta({
+          tipo: "aviso",
+          mensagem: "Compartilhamento indisponível.",
+        });
 
         return;
       }
@@ -166,10 +173,10 @@ export default function Salvos() {
         dialogTitle: "Compartilhar status",
       });
     } catch {
-      Alert.alert(
-        "StatusDownload",
-        "Não foi possível compartilhar o arquivo."
-      );
+      setAlerta({
+          tipo: "erro",
+          mensagem: "Não foi possível compartilhar o arquivo.",
+        });
     } finally {
       setOcupado(false);
     }
@@ -191,10 +198,10 @@ export default function Salvos() {
         )
       );
     } catch {
-      Alert.alert(
-        "StatusDownload",
-        "Não foi possível excluir o arquivo."
-      );
+      setAlerta({
+          tipo: "erro",
+          mensagem: "Não foi possível excluir o arquivo.",
+        });
     } finally {
       setOcupado(false);
     }
@@ -204,21 +211,12 @@ export default function Salvos() {
     const tipo =
       arquivo.tipo === "foto" ? "esta foto" : "este vídeo";
 
-    Alert.alert(
-      "Excluir arquivo",
-      `Deseja excluir ${tipo} dos arquivos salvos?`,
-      [
-        {
-          text: "Cancelar",
-          style: "cancel",
-        },
-        {
-          text: "Excluir",
-          style: "destructive",
-          onPress: () => void apagarArquivo(arquivo),
-        },
-      ]
-    );
+    setAlerta({
+      titulo: "Excluir arquivo",
+      mensagem: `Deseja excluir ${tipo} dos arquivos salvos?`,
+      tipo: "confirmacao",
+      aoConfirmar: () => void apagarArquivo(arquivo),
+    });
   }
 
   return (
@@ -306,7 +304,7 @@ export default function Salvos() {
             </Text>
 
             <Pressable
-              style={styles.botaoAtualizar}
+              style={({ pressed }) => [styles.botaoAtualizar, pressed && styles.pressionado]}
               onPress={() => void carregarArquivos()}
             >
               <Ionicons
@@ -473,8 +471,28 @@ export default function Salvos() {
               </View>
             </>
           )}
+          {visualizar !== null && (
+            <Alerta
+              visivel={alerta !== null}
+              titulo={alerta?.titulo}
+              mensagem={alerta?.mensagem ?? ""}
+              tipo={alerta?.tipo ?? "aviso"}
+              aoFechar={() => setAlerta(null)}
+              aoConfirmar={alerta?.aoConfirmar}
+            />
+          )}
         </View>
       </Modal>
+      {visualizar === null && (
+        <Alerta
+          visivel={alerta !== null}
+          titulo={alerta?.titulo}
+          mensagem={alerta?.mensagem ?? ""}
+          tipo={alerta?.tipo ?? "aviso"}
+          aoFechar={() => setAlerta(null)}
+          aoConfirmar={alerta?.aoConfirmar}
+        />
+      )}
     </ImageBackground>
   );
 }
@@ -522,7 +540,16 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     marginBottom: 9,
     overflow: "hidden",
-    elevation: 0,
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    elevation: 4,
   },
 
   contador: {
@@ -589,6 +616,22 @@ const styles = StyleSheet.create({
     padding: 14,
     marginTop: 18,
     gap: 8,
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    elevation: 4,
+  },
+
+  pressionado: {
+    transform: [{ scale: 0.98 }, { translateY: 2 }],
+    elevation: 1,
+    borderBottomColor: "rgba(0,100,40,0.25)",
   },
 
   atualizarTexto: {
@@ -615,6 +658,16 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,100,40,0.60)",
     backgroundColor: "rgba(255,255,255,0.45)",
     overflow: "hidden",
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    elevation: 4,
   },
 
   areaArquivo: {

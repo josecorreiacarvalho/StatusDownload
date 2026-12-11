@@ -39,94 +39,111 @@ export default function Inicio() {
             resizeMode="contain"
           />
 
-          <Text style={styles.titulo}>
-            Status<Text style={styles.verde}>Download</Text>
-          </Text>
-
           <Text style={styles.subtitulo}>
-            Baixe fotos e vídeos dos seus{"\n"}
-            status com facilidade.
+            Salve seus conteúdos favoritos
           </Text>
         </View>
 
         <View style={styles.linha}>
           <Pressable
-            style={styles.cardPrincipal}
-            onPress={() => router.push("./fotos")}
+            style={({ pressed }) => [
+              styles.cardPrincipal,
+              styles.card3D,
+              pressed && styles.pressionado,
+            ]}
+            onPress={() => router.push("./whatsapp")}
           >
             <Ionicons
-              name="images"
-              size={48}
+              name="logo-whatsapp"
+              size={58}
               color="#009B36"
               style={styles.icone}
             />
 
             <Text style={styles.cardTitulo}>
-              Status{"\n"}Fotos
+              WhatsApp
+            </Text>
+
+            <Text style={styles.cardDescricao}>
+              Fotos e vídeos{"\n"}dos status
             </Text>
           </Pressable>
 
           <Pressable
-            style={styles.cardPrincipal}
-            onPress={() => router.push("./videos")}
+            style={({ pressed }) => [
+              styles.cardPrincipal,
+              styles.card3D,
+              pressed && styles.pressionado,
+            ]}
+            onPress={() => router.push("./tiktok")}
           >
             <Ionicons
-              name="play-circle"
-              size={52}
-              color="#009B36"
+              name="logo-tiktok"
+              size={58}
+              color="#171717"
               style={styles.icone}
             />
 
             <Text style={styles.cardTitulo}>
-              Status{"\n"}Vídeos
+              TikTok
+            </Text>
+
+            <Text style={styles.cardDescricao}>
+              Download{"\n"}de vídeos
             </Text>
           </Pressable>
         </View>
 
         <Pressable
-          style={styles.cardHorizontal}
+          style={({ pressed }) => [
+            styles.cardHorizontal,
+            styles.card3D,
+            pressed && styles.pressionado,
+          ]}
           onPress={() => router.push("./salvos")}
         >
           <Ionicons
             name="folder-open"
-            size={34}
+            size={36}
             color="#009B36"
             style={styles.icone}
           />
 
-          <Text style={styles.cardTexto}>
-            Arquivos salvos
-          </Text>
+          <View style={styles.areaTexto}>
+            <Text style={styles.cardTexto}>
+              Salvos
+            </Text>
 
-          <Ionicons
-            name="chevron-forward"
-            size={24}
-            color="#284B38"
-            style={styles.icone}
-          />
+            <Text style={styles.descricaoHorizontal}>
+              Suas fotos e vídeos baixados
+            </Text>
+          </View>
         </Pressable>
 
         <Pressable
-          style={styles.cardHorizontal}
+          style={({ pressed }) => [
+            styles.cardHorizontal,
+            styles.card3D,
+            pressed && styles.pressionado,
+          ]}
           onPress={() => router.push("./ajustes")}
         >
           <Ionicons
             name="settings"
-            size={34}
+            size={36}
             color="#009B36"
             style={styles.icone}
           />
 
-          <Text style={styles.cardTexto}>
-            Ajustes
-          </Text>
+          <View style={styles.areaTexto}>
+            <Text style={styles.cardTexto}>
+              Ajustes
+            </Text>
 
-          <Ionicons
-            name="chevron-forward"
-            size={24}
-            color="#284B38"
-            style={styles.icone}
-          />
+            <Text style={styles.descricaoHorizontal}>
+              Configurações do aplicativo
+            </Text>
+          </View>
         </Pressable>
       </ScrollView>
     </ImageBackground>
@@ -151,22 +168,9 @@ const styles = StyleSheet.create({
   },
 
   logo: {
-    width: 155,
-    height: 155,
-    borderRadius: 30,
-  },
-
-  titulo: {
-    fontFamily: "Poppins_700Bold",
-    fontSize: 28,
-    color: "#142B23",
-    textAlign: "center",
-    letterSpacing: -1.2,
-    backgroundColor: "transparent",
-  },
-
-  verde: {
-    color: "#009B36",
+    width: "100%",
+    maxWidth: 300,
+    height: 160,
     backgroundColor: "transparent",
   },
 
@@ -175,7 +179,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#405B50",
     textAlign: "center",
-    marginTop: 5,
+    marginTop: 8,
     lineHeight: 21,
     backgroundColor: "transparent",
   },
@@ -187,18 +191,51 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
 
+  card3D: {
+    backgroundColor: "rgba(255,255,255,0.45)",
+
+    borderWidth: 1,
+    borderColor: "rgba(0,100,40,0.60)",
+
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+
+    shadowColor: "#174C38",
+    shadowOffset: {
+      width: 2,
+      height: 5,
+    },
+    shadowOpacity: 0.20,
+    shadowRadius: 6,
+
+    elevation: 4,
+  },
+
+  pressionado: {
+    transform: [
+      { scale: 0.98 },
+      { translateY: 2 },
+    ],
+    elevation: 1,
+    borderBottomColor: "rgba(0,100,40,0.25)",
+  },
+
   cardPrincipal: {
     flex: 1,
     minHeight: 180,
-    backgroundColor: "rgba(255,255,255,0.45)",
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: "rgba(0,100,40,0.60)",
     alignItems: "center",
     justifyContent: "center",
-    padding: 15,
-    overflow: "hidden",
-    elevation: 0,
+    padding: 12,
   },
 
   cardTitulo: {
@@ -206,30 +243,47 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: "#142B23",
     textAlign: "center",
-    marginTop: 10,
+    marginTop: 8,
+    backgroundColor: "transparent",
+  },
+
+  cardDescricao: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 11,
+    color: "#405B50",
+    textAlign: "center",
+    lineHeight: 17,
+    marginTop: 4,
     backgroundColor: "transparent",
   },
 
   cardHorizontal: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.45)",
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(0,100,40,0.60)",
     minHeight: 100,
     paddingHorizontal: 18,
     marginBottom: 20,
     gap: 14,
-    overflow: "hidden",
-    elevation: 0,
+  },
+
+  areaTexto: {
+    flex: 1,
+    backgroundColor: "transparent",
   },
 
   cardTexto: {
-    flex: 1,
     fontFamily: "Poppins_600SemiBold",
     fontSize: 17,
     color: "#142B23",
+    backgroundColor: "transparent",
+  },
+
+  descricaoHorizontal: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 11,
+    color: "#405B50",
+    marginTop: 3,
     backgroundColor: "transparent",
   },
 

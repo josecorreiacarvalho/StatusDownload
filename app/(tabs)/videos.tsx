@@ -10,9 +10,9 @@ import {
   FlatList,
   Modal,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 
+import Alerta from "../../components/Alerta";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -114,6 +114,7 @@ export default function Videos() {
   const [salvando, setSalvando] = useState(false);
   const [acesso, setAcesso] = useState(false);
   const [erro, setErro] = useState(false);
+  const [alerta, setAlerta] = useState<{ mensagem: string; tipo: "sucesso" | "erro" } | null>(null);
 
   const carregarVideos = useCallback(async () => {
     setCarregando(true);
@@ -189,17 +190,17 @@ export default function Videos() {
 
       setSelecionados([]);
 
-      Alert.alert(
-        "StatusDownload",
-        concluidos === 1
+      setAlerta({
+        tipo: "sucesso",
+        mensagem: concluidos === 1
           ? "Vídeo salvo com sucesso!"
-          : `${concluidos} vídeos salvos com sucesso!`
-      );
+          : `${concluidos} vídeos salvos com sucesso!`,
+      });
     } catch {
-      Alert.alert(
-        "StatusDownload",
-        `Não foi possível concluir o salvamento. ${concluidos} vídeo(s) salvo(s).`
-      );
+      setAlerta({
+        tipo: "erro",
+        mensagem: `Não foi possível concluir o salvamento. ${concluidos} vídeo(s) salvo(s).`,
+      });
     } finally {
       setSalvando(false);
     }
@@ -235,7 +236,7 @@ export default function Videos() {
         </View>
 
         <Pressable
-          style={styles.atualizar}
+          style={({ pressed }) => [styles.atualizar, pressed && styles.pressionado]}
           onPress={() => void carregarVideos()}
           disabled={carregando || salvando}
         >
@@ -490,8 +491,24 @@ export default function Videos() {
               </Pressable>
             </>
           )}
+          {visualizar !== null && (
+          <Alerta
+            visivel={alerta !== null}
+            mensagem={alerta?.mensagem ?? ""}
+            tipo={alerta?.tipo ?? "sucesso"}
+            aoFechar={() => setAlerta(null)}
+          />
+          )}
         </View>
       </Modal>
+      {visualizar === null && (
+        <Alerta
+            visivel={alerta !== null}
+            mensagem={alerta?.mensagem ?? ""}
+            tipo={alerta?.tipo ?? "sucesso"}
+            aoFechar={() => setAlerta(null)}
+          />
+      )}
     </ImageBackground>
   );
 }
@@ -540,6 +557,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(0,100,40,0.60)",
     overflow: "hidden",
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    elevation: 4,
+  },
+
+  pressionado: {
+    transform: [{ scale: 0.98 }, { translateY: 2 }],
+    elevation: 1,
+    borderBottomColor: "rgba(0,100,40,0.25)",
   },
 
   atualizarTexto: {
@@ -637,11 +670,25 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,100,40,0.60)",
     backgroundColor: "rgba(255,255,255,0.45)",
     overflow: "hidden",
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    elevation: 4,
   },
 
   cardSelecionado: {
     borderWidth: 2,
     borderColor: "#008C32",
+    borderTopColor: "#008C32",
+    borderLeftColor: "#008C32",
+    borderRightColor: "#008C32",
+    borderBottomColor: "#008C32",
   },
 
   areaVideo: {

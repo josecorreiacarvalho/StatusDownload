@@ -11,6 +11,7 @@ export type ArquivoStatus = {
   nome: string;
   uri: string;
   tipo: "foto" | "video";
+  origem?: "whatsapp" | "tiktok";
 };
 
 export async function obterPastaStatus() {
@@ -47,12 +48,17 @@ function identificarArquivo(
 
   const extensao = nome.toLowerCase();
 
+  const origem = nome.startsWith("TikTok_")
+    ? "tiktok"
+    : "whatsapp";
+
   if (/\.(jpg|jpeg|png|webp)$/i.test(extensao)) {
     return {
       id: uri,
       nome,
       uri,
       tipo: "foto",
+      origem,
     };
   }
 
@@ -62,6 +68,7 @@ function identificarArquivo(
       nome,
       uri,
       tipo: "video",
+      origem,
     };
   }
 
@@ -112,6 +119,97 @@ export async function salvarStatus(
   }
 
   return destino;
+}
+
+export async function baixarVideoTikTok(
+  url: string,
+  aoProgresso?: (progresso: number) => void
+): Promise<ArquivoStatus> {
+  const endereco = new URL(url);
+
+  if (endereco.protocol !== "https:") {
+    throw new Error("Endereço de download inválido.");
+  }
+
+  await prepararPastaSalvos();
+
+  const nome = `TikTok_${Date.now()}.mp4`;
+  const destino = PASTA_SALVOS + nome;
+
+  const temporario = destino + ".part";
+
+  try {
+    aoProgresso?.(0);
+
+    const download = FileSystem.createDownloadResumable(
+      url,
+      temporario,
+      {},
+      (progresso) => {
+        if (progresso.totalBytesExpectedToWrite > 0) {
+          const percentual =
+            (progresso.totalBytesWritten /
+              progresso.totalBytesExpectedToWrite) *
+            100;
+
+          aoProgresso?.(
+            Math.min(99, Math.round(percentual))
+          );
+        }
+      }
+    );
+
+    const resultado = await download.downloadAsync();
+
+    if (!resultado || resultado.status !== 200) {
+      throw new Error("Falha ao baixar o vídeo.");
+    }
+
+    const arquivo = await FileSystem.getInfoAsync(
+      resultado.uri
+    );
+
+    if (!arquivo.exists || !arquivo.size) {
+      throw new Error("O vídeo recebido está vazio.");
+    }
+
+    const assinatura =
+      await FileSystem.readAsStringAsync(
+        resultado.uri,
+        {
+          encoding: FileSystem.EncodingType.Base64,
+          position: 4,
+          length: 4,
+        }
+      );
+
+    if (assinatura !== "ZnR5cA==") {
+      throw new Error(
+        "O arquivo recebido não é um vídeo MP4 válido."
+      );
+    }
+
+    await FileSystem.moveAsync({
+      from: resultado.uri,
+      to: destino,
+    });
+
+    aoProgresso?.(100);
+
+    return {
+      id: destino,
+      nome,
+      uri: destino,
+      tipo: "video",
+      origem: "tiktok",
+    };
+  } catch (erro) {
+    await FileSystem.deleteAsync(temporario, {
+      idempotent: true,
+    }).catch(() => {});
+
+    throw erro;
+  }
 }
 
 export async function listarSalvos(): Promise<ArquivoStatus[]> {

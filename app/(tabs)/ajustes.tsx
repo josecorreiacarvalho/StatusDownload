@@ -8,7 +8,6 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-  Alert,
   ActivityIndicator,
 } from "react-native";
 
@@ -17,18 +16,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Constants from "expo-constants";
 
-import {
-  obterPastaStatus,
-  solicitarAcessoStatus,
-} from "../../lib/status";
+import Alerta from "../../components/Alerta";
+
+import { obterPastaStatus, solicitarAcessoStatus } from "../../lib/status";
 
 import * as FileSystem from "expo-file-system/legacy";
+
+type DadosAlerta = {
+  titulo: string;
+  mensagem: string;
+  tipo: "sucesso" | "erro" | "aviso";
+  aoConfirmar?: () => void;
+};
 
 export default function Ajustes() {
   const insets = useSafeAreaInsets();
 
   const [acesso, setAcesso] = useState(false);
   const [carregando, setCarregando] = useState(false);
+
+  const [alerta, setAlerta] = useState<DadosAlerta | null>(null);
 
   const verificarAcesso = useCallback(async () => {
     try {
@@ -39,8 +46,7 @@ export default function Ajustes() {
         return;
       }
 
-      await FileSystem.StorageAccessFramework
-        .readDirectoryAsync(pasta);
+      await FileSystem.StorageAccessFramework.readDirectoryAsync(pasta);
 
       setAcesso(true);
     } catch {
@@ -51,7 +57,7 @@ export default function Ajustes() {
   useFocusEffect(
     useCallback(() => {
       void verificarAcesso();
-    }, [verificarAcesso])
+    }, [verificarAcesso]),
   );
 
   async function concederAcesso() {
@@ -66,30 +72,24 @@ export default function Ajustes() {
         await verificarAcesso();
       }
     } catch {
-      Alert.alert(
-        "Acesso ao armazenamento",
-        "Não foi possível acessar a pasta selecionada."
-      );
+      setAlerta({
+        titulo: "Acesso ao armazenamento",
+        mensagem: "Não foi possível acessar a pasta selecionada.",
+        tipo: "erro",
+      });
     } finally {
       setCarregando(false);
     }
   }
 
   function selecionarPasta() {
-    Alert.alert(
-      "Pasta do WhatsApp",
-      "Selecione a pasta .Statuses localizada em Android/media/com.whatsapp/WhatsApp/Media.",
-      [
-        {
-          text: "Cancelar",
-          style: "cancel",
-        },
-        {
-          text: "Selecionar pasta",
-          onPress: () => void concederAcesso(),
-        },
-      ]
-    );
+    setAlerta({
+      titulo: "Pasta do WhatsApp",
+      mensagem:
+        "Selecione a pasta .Statuses localizada em Android/media/com.whatsapp/WhatsApp/Media.",
+      tipo: "aviso",
+      aoConfirmar: () => void concederAcesso(),
+    });
   }
 
   return (
@@ -122,9 +122,7 @@ export default function Ajustes() {
 
           <Text style={styles.titulo}>Ajustes</Text>
 
-          <Text style={styles.subtitulo}>
-            Configurações do aplicativo
-          </Text>
+          <Text style={styles.subtitulo}>Configurações do aplicativo</Text>
         </View>
 
         <View style={styles.card}>
@@ -136,14 +134,11 @@ export default function Ajustes() {
               style={styles.icone}
             />
 
-            <Text style={styles.cardTitulo}>
-              Permissões
-            </Text>
+            <Text style={styles.cardTitulo}>Permissões</Text>
           </View>
 
           <Text style={styles.descricao}>
-            Acesso às fotos e aos vídeos dos status
-            do WhatsApp.
+            Acesso às fotos e aos vídeos dos status do WhatsApp.
           </Text>
 
           <Pressable
@@ -159,23 +154,14 @@ export default function Ajustes() {
             />
 
             <Text style={styles.permissaoTexto}>
-              {acesso
-                ? "Acesso concedido"
-                : "Acesso ao armazenamento"}
+              {acesso ? "Acesso concedido" : "Acesso ao armazenamento"}
             </Text>
 
             {carregando ? (
-              <ActivityIndicator
-                size="small"
-                color="#008C32"
-              />
+              <ActivityIndicator size="small" color="#008C32" />
             ) : (
               <Ionicons
-                name={
-                  acesso
-                    ? "checkmark-circle"
-                    : "chevron-forward"
-                }
+                name={acesso ? "checkmark-circle" : "chevron-forward"}
                 size={23}
                 color="#008C32"
                 style={styles.icone}
@@ -191,11 +177,7 @@ export default function Ajustes() {
             resizeMode="contain"
           />
 
-          <Text style={styles.nomeApp}>
-            StatusDownload
-          </Text>
-
-          <Text style={styles.subtitulo}>
+          <Text style={[styles.subtitulo, { transform: [{ translateY: 4 }] }]}>
             Salve seus status favoritos
           </Text>
 
@@ -213,9 +195,7 @@ export default function Ajustes() {
               style={styles.icone}
             />
 
-            <Text style={styles.cardTitulo}>
-              Desenvolvimento
-            </Text>
+            <Text style={styles.cardTitulo}>Desenvolvimento</Text>
           </View>
 
           <View style={styles.desenvolvedor}>
@@ -226,13 +206,9 @@ export default function Ajustes() {
             />
 
             <View style={styles.dados}>
-              <Text style={styles.nome}>
-                José Correia Carvalho
-              </Text>
+              <Text style={styles.nome}>José Correia Carvalho</Text>
 
-              <Text style={styles.cargo}>
-                Desenvolvedor
-              </Text>
+              <Text style={styles.cargo}>Desenvolvedor</Text>
 
               <Image
                 source={require("../../assets/images/rubrica-dark.png")}
@@ -243,6 +219,15 @@ export default function Ajustes() {
           </View>
         </View>
       </ScrollView>
+
+      <Alerta
+        visivel={alerta !== null}
+        titulo={alerta?.titulo}
+        mensagem={alerta?.mensagem ?? ""}
+        tipo={alerta?.tipo ?? "aviso"}
+        aoFechar={() => setAlerta(null)}
+        aoConfirmar={alerta?.aoConfirmar}
+      />
     </ImageBackground>
   );
 }
@@ -284,12 +269,32 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "rgba(255,255,255,0.45)",
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(0,100,40,0.60)",
     padding: 18,
     marginBottom: 9,
-    overflow: "hidden",
-    elevation: 0,
+
+    borderWidth: 1,
+    borderColor: "rgba(0,100,40,0.60)",
+
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+
+    shadowColor: "#174C38",
+    shadowOffset: {
+      width: 2,
+      height: 5,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
 
   linha: {
@@ -323,9 +328,16 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,140,50,0.08)",
     padding: 12,
     borderRadius: 14,
-    overflow: "hidden",
-  },
 
+    borderWidth: 1,
+    borderColor: "rgba(0,100,40,0.25)",
+
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.80)",
+
+    borderBottomWidth: 3,
+    borderBottomColor: "rgba(0,100,40,0.40)",
+  },
   permissaoTexto: {
     flex: 1,
     fontFamily: "Poppins_500Medium",
@@ -337,19 +349,39 @@ const styles = StyleSheet.create({
   cardApp: {
     backgroundColor: "rgba(255,255,255,0.45)",
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(0,100,40,0.60)",
     alignItems: "center",
     padding: 14,
     marginBottom: 9,
-    overflow: "hidden",
-    elevation: 0,
+
+    borderWidth: 1,
+    borderColor: "rgba(0,100,40,0.60)",
+
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+
+    shadowColor: "#174C38",
+    shadowOffset: {
+      width: 2,
+      height: 5,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
 
   logo: {
-    width: 85,
-    height: 85,
-    borderRadius: 18,
+    width: 230,
+    height: 100,
+    transform: [{ translateY: 7 }],
     backgroundColor: "transparent",
   },
 

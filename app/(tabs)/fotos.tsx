@@ -10,8 +10,9 @@ import {
   FlatList,
   Modal,
   ActivityIndicator,
-  Alert,
 } from "react-native";
+
+import Alerta from "../../components/Alerta";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,6 +36,10 @@ export default function Fotos() {
   const [salvando, setSalvando] = useState(false);
   const [acesso, setAcesso] = useState(false);
   const [erro, setErro] = useState(false);
+  const [alerta, setAlerta] = useState<{
+    mensagem: string;
+    tipo: "sucesso" | "erro";
+  } | null>(null);
 
   const carregarFotos = useCallback(async () => {
     setCarregando(true);
@@ -104,17 +109,17 @@ export default function Fotos() {
 
       setSelecionadas([]);
 
-      Alert.alert(
-        "StatusDownload",
-        concluidas === 1
+      setAlerta({
+        tipo: "sucesso",
+        mensagem: concluidas === 1
           ? "Foto salva com sucesso!"
-          : `${concluidas} fotos salvas com sucesso!`
-      );
+          : `${concluidas} fotos salvas com sucesso!`,
+      });
     } catch {
-      Alert.alert(
-        "StatusDownload",
-        `Não foi possível concluir o salvamento. ${concluidas} foto(s) salva(s).`
-      );
+      setAlerta({
+        tipo: "erro",
+        mensagem: `Não foi possível concluir o salvamento. ${concluidas} foto(s) salva(s).`,
+      });
     } finally {
       setSalvando(false);
     }
@@ -150,7 +155,7 @@ export default function Fotos() {
         </View>
 
         <Pressable
-          style={styles.atualizar}
+          style={({ pressed }) => [styles.atualizar, pressed && styles.pressionado]}
           onPress={() => void carregarFotos()}
           disabled={carregando || salvando}
         >
@@ -410,6 +415,13 @@ export default function Fotos() {
           )}
         </View>
       </Modal>
+
+      <Alerta
+        visivel={alerta !== null}
+        mensagem={alerta?.mensagem ?? ""}
+        tipo={alerta?.tipo ?? "sucesso"}
+        aoFechar={() => setAlerta(null)}
+      />
     </ImageBackground>
   );
 }
@@ -457,7 +469,25 @@ const styles = StyleSheet.create({
     gap: 10,
     borderWidth: 1,
     borderColor: "rgba(0,100,40,0.60)",
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.20,
+    shadowRadius: 6,
+    elevation: 4,
     overflow: "hidden",
+  },
+
+  pressionado: {
+    transform: [{ scale: 0.98 }, { translateY: 2 }],
+    elevation: 1,
   },
 
   atualizarTexto: {
@@ -553,6 +583,19 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(0,100,40,0.60)",
+    borderTopWidth: 2,
+    borderTopColor: "rgba(255,255,255,0.90)",
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(255,255,255,0.70)",
+    borderRightWidth: 2,
+    borderRightColor: "rgba(0,100,40,0.35)",
+    borderBottomWidth: 4,
+    borderBottomColor: "rgba(0,100,40,0.55)",
+    shadowColor: "#174C38",
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.20,
+    shadowRadius: 6,
+    elevation: 4,
     backgroundColor: "rgba(255,255,255,0.45)",
     overflow: "hidden",
   },
@@ -560,6 +603,10 @@ const styles = StyleSheet.create({
   cardSelecionado: {
     borderWidth: 2,
     borderColor: "#008C32",
+    borderTopColor: "#008C32",
+    borderLeftColor: "#008C32",
+    borderRightColor: "#008C32",
+    borderBottomColor: "#008C32",
   },
 
   areaFoto: {

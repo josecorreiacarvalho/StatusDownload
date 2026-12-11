@@ -4,16 +4,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const telas = [
   {
-    name: "fotos",
-    title: "Fotos",
-    icon: "images",
-    outline: "images-outline",
+    name: "whatsapp",
+    title: "WhatsApp",
+    icon: "logo-whatsapp",
+    outline: "logo-whatsapp",
   },
   {
-    name: "videos",
-    title: "Vídeos",
-    icon: "play-circle",
-    outline: "play-circle-outline",
+    name: "tiktok",
+    title: "TikTok",
+    icon: "logo-tiktok",
+    outline: "logo-tiktok",
   },
   {
     name: "index",
@@ -56,8 +56,31 @@ export default function TabLayout() {
           paddingTop: 7,
           paddingBottom: 7,
           borderRadius: 22,
+
           backgroundColor: "rgba(255,255,255,0.85)",
-          borderTopWidth: 0,
+
+          borderWidth: 1,
+          borderColor: "rgba(0,100,40,0.60)",
+
+          borderTopWidth: 2,
+          borderTopColor: "rgba(255,255,255,0.90)",
+
+          borderLeftWidth: 2,
+          borderLeftColor: "rgba(255,255,255,0.70)",
+
+          borderRightWidth: 2,
+          borderRightColor: "rgba(0,100,40,0.35)",
+
+          borderBottomWidth: 4,
+          borderBottomColor: "rgba(0,100,40,0.55)",
+
+          shadowColor: "#174C38",
+          shadowOffset: {
+            width: 2,
+            height: 5,
+          },
+          shadowOpacity: 0.20,
+          shadowRadius: 6,
           elevation: 5,
         },
 
@@ -87,6 +110,20 @@ export default function TabLayout() {
           }}
         />
       ))}
+
+      <Tabs.Screen
+        name="fotos"
+        options={{
+          href: null,
+        }}
+      />
+
+      <Tabs.Screen
+        name="videos"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
