@@ -23,11 +23,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Verificar Android SDK
-        run: |
-          echo "$ANDROID_HOME"
-          adb --version
-
       - name: Instalar dependências
         run: npm ci --legacy-peer-deps
 
