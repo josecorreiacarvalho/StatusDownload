@@ -111,19 +111,27 @@ export default function TabLayout() {
         />
       ))}
 
-      <Tabs.Screen
-        name="fotos"
-        options={{
-          href: null,
-        }}
-      />
+ <Tabs.Screen
+  name="fotos"
+  options={{
+    title: "Fotos",
+    tabBarButton: () => null,
+    tabBarItemStyle: {
+      display: "none",
+    },
+  }}
+/>
 
-      <Tabs.Screen
-        name="videos"
-        options={{
-          href: null,
-        }}
-      />
+<Tabs.Screen
+  name="videos"
+  options={{
+    title: "Vídeos",
+    tabBarButton: () => null,
+    tabBarItemStyle: {
+      display: "none",
+    },
+  }}
+/>
     </Tabs>
   );
 }

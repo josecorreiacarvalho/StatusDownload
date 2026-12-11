@@ -10,6 +10,7 @@ import {
   FlatList,
   Modal,
   ActivityIndicator,
+  useWindowDimensions,
 } from "react-native";
 
 import Alerta from "../../components/Alerta";
@@ -37,11 +38,10 @@ function MiniaturaVideo({ uri }: { uri: string }) {
 
     async function gerar() {
       try {
-        const resultado =
-          await VideoThumbnails.getThumbnailAsync(uri, {
-            time: 0,
-            quality: 0.6,
-          });
+        const resultado = await VideoThumbnails.getThumbnailAsync(uri, {
+          time: 0,
+          quality: 0.6,
+        });
 
         if (ativo) {
           setMiniatura(resultado.uri);
@@ -69,19 +69,11 @@ function MiniaturaVideo({ uri }: { uri: string }) {
           resizeMode="cover"
         />
       ) : (
-        <Ionicons
-          name="videocam-outline"
-          size={38}
-          color="#779D85"
-        />
+        <Ionicons name="videocam-outline" size={38} color="#779D85" />
       )}
 
       <View style={styles.play}>
-        <Ionicons
-          name="play"
-          size={25}
-          color="#FFFFFF"
-        />
+        <Ionicons name="play" size={25} color="#FFFFFF" />
       </View>
     </View>
   );
@@ -105,6 +97,10 @@ function Reprodutor({ uri }: { uri: string }) {
 
 export default function Salvos() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
+const alturaCard = ((width - 32) * 0.315) / 0.85;
+const alturaLinha = alturaCard + 9;
 
   const [arquivos, setArquivos] = useState<ArquivoStatus[]>([]);
   const [visualizar, setVisualizar] = useState<ArquivoStatus | null>(null);
@@ -119,11 +115,11 @@ export default function Salvos() {
   } | null>(null);
 
   const totalFotos = arquivos.filter(
-    (arquivo) => arquivo.tipo === "foto"
+    (arquivo) => arquivo.tipo === "foto",
   ).length;
 
   const totalVideos = arquivos.filter(
-    (arquivo) => arquivo.tipo === "video"
+    (arquivo) => arquivo.tipo === "video",
   ).length;
 
   const carregarArquivos = useCallback(async () => {
@@ -149,7 +145,7 @@ export default function Salvos() {
         setVisualizar(null);
         setAlerta(null);
       };
-    }, [carregarArquivos])
+    }, [carregarArquivos]),
   );
 
   async function compartilhar(arquivo: ArquivoStatus) {
@@ -174,9 +170,9 @@ export default function Salvos() {
       });
     } catch {
       setAlerta({
-          tipo: "erro",
-          mensagem: "Não foi possível compartilhar o arquivo.",
-        });
+        tipo: "erro",
+        mensagem: "Não foi possível compartilhar o arquivo.",
+      });
     } finally {
       setOcupado(false);
     }
@@ -193,23 +189,20 @@ export default function Salvos() {
       setVisualizar(null);
 
       setArquivos((anteriores) =>
-        anteriores.filter(
-          (item) => item.id !== arquivo.id
-        )
+        anteriores.filter((item) => item.id !== arquivo.id),
       );
     } catch {
       setAlerta({
-          tipo: "erro",
-          mensagem: "Não foi possível excluir o arquivo.",
-        });
+        tipo: "erro",
+        mensagem: "Não foi possível excluir o arquivo.",
+      });
     } finally {
       setOcupado(false);
     }
   }
 
   function confirmarExclusao(arquivo: ArquivoStatus) {
-    const tipo =
-      arquivo.tipo === "foto" ? "esta foto" : "este vídeo";
+    const tipo = arquivo.tipo === "foto" ? "esta foto" : "este vídeo";
 
     setAlerta({
       titulo: "Excluir arquivo",
@@ -235,30 +228,18 @@ export default function Salvos() {
         ]}
       >
         <View style={styles.header}>
-          <Ionicons
-            name="folder-open-outline"
-            size={48}
-            color="#008C32"
-          />
+          <Ionicons name="folder-open-outline" size={48} color="#008C32" />
 
           <Text style={styles.titulo}>Salvos</Text>
 
-          <Text style={styles.subtitulo}>
-            Seus status baixados
-          </Text>
+          <Text style={styles.subtitulo}>Seus status baixados</Text>
         </View>
 
         <View style={styles.resumo}>
           <View style={styles.contador}>
-            <Ionicons
-              name="images-outline"
-              size={28}
-              color="#008C32"
-            />
+            <Ionicons name="images-outline" size={28} color="#008C32" />
 
-            <Text style={styles.numero}>
-              {totalFotos}
-            </Text>
+            <Text style={styles.numero}>{totalFotos}</Text>
 
             <Text style={styles.label}>Fotos</Text>
           </View>
@@ -266,15 +247,9 @@ export default function Salvos() {
           <View style={styles.divisor} />
 
           <View style={styles.contador}>
-            <Ionicons
-              name="play-circle-outline"
-              size={28}
-              color="#008C32"
-            />
+            <Ionicons name="play-circle-outline" size={28} color="#008C32" />
 
-            <Text style={styles.numero}>
-              {totalVideos}
-            </Text>
+            <Text style={styles.numero}>{totalVideos}</Text>
 
             <Text style={styles.label}>Vídeos</Text>
           </View>
@@ -282,61 +257,46 @@ export default function Salvos() {
 
         {carregando ? (
           <View style={styles.vazio}>
-            <ActivityIndicator
-              size="large"
-              color="#008C32"
-            />
+            <ActivityIndicator size="large" color="#008C32" />
 
-            <Text style={styles.vazioTexto}>
-              Carregando arquivos...
-            </Text>
+            <Text style={styles.vazioTexto}>Carregando arquivos...</Text>
           </View>
         ) : erro ? (
           <View style={styles.vazio}>
-            <Ionicons
-              name="alert-circle-outline"
-              size={64}
-              color="#779D85"
-            />
+            <Ionicons name="alert-circle-outline" size={64} color="#779D85" />
 
             <Text style={styles.vazioTitulo}>
               Não foi possível carregar os arquivos
             </Text>
 
             <Pressable
-              style={({ pressed }) => [styles.botaoAtualizar, pressed && styles.pressionado]}
+              style={({ pressed }) => [
+                styles.botaoAtualizar,
+                pressed && styles.pressionado,
+              ]}
               onPress={() => void carregarArquivos()}
             >
-              <Ionicons
-                name="refresh-outline"
-                size={22}
-                color="#008C32"
-              />
+              <Ionicons name="refresh-outline" size={22} color="#008C32" />
 
-              <Text style={styles.atualizarTexto}>
-                Tentar novamente
-              </Text>
+              <Text style={styles.atualizarTexto}>Tentar novamente</Text>
             </Pressable>
           </View>
         ) : arquivos.length === 0 ? (
           <View style={styles.vazio}>
-            <Ionicons
-              name="folder-open-outline"
-              size={64}
-              color="#779D85"
-            />
+            <Ionicons name="folder-open-outline" size={64} color="#779D85" />
 
-            <Text style={styles.vazioTitulo}>
-              Nenhum arquivo salvo
-            </Text>
+            <Text style={styles.vazioTitulo}>Nenhum arquivo salvo</Text>
 
             <Text style={styles.vazioTexto}>
-              As fotos e os vídeos que você salvar
-              aparecerão aqui.
+              As fotos e os vídeos que você salvar aparecerão aqui.
             </Text>
           </View>
         ) : (
           <FlatList
+            style={{
+              flex: 1,
+              overflow: "hidden",
+            }}
             data={arquivos}
             keyExtractor={(item) => item.id}
             numColumns={3}
@@ -378,11 +338,7 @@ export default function Salvos() {
                     disabled={ocupado}
                     onPress={() => confirmarExclusao(item)}
                   >
-                    <Ionicons
-                      name="trash-outline"
-                      size={20}
-                      color="#FFFFFF"
-                    />
+                    <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
                   </Pressable>
                 </View>
               </View>
@@ -406,15 +362,8 @@ export default function Salvos() {
             },
           ]}
         >
-          <Pressable
-            style={styles.fechar}
-            onPress={() => setVisualizar(null)}
-          >
-            <Ionicons
-              name="close"
-              size={30}
-              color="#142B23"
-            />
+          <Pressable style={styles.fechar} onPress={() => setVisualizar(null)}>
+            <Ionicons name="close" size={30} color="#142B23" />
           </Pressable>
 
           {visualizar && (
@@ -426,19 +375,14 @@ export default function Salvos() {
                   resizeMode="contain"
                 />
               ) : (
-                <Reprodutor
-                  key={visualizar.id}
-                  uri={visualizar.uri}
-                />
+                <Reprodutor key={visualizar.id} uri={visualizar.uri} />
               )}
 
               <View style={styles.acoesModal}>
                 <Pressable
                   style={styles.botaoCompartilhar}
                   disabled={ocupado}
-                  onPress={() =>
-                    void compartilhar(visualizar)
-                  }
+                  onPress={() => void compartilhar(visualizar)}
                 >
                   <Ionicons
                     name="share-social-outline"
@@ -446,27 +390,17 @@ export default function Salvos() {
                     color="#FFFFFF"
                   />
 
-                  <Text style={styles.botaoTexto}>
-                    Compartilhar
-                  </Text>
+                  <Text style={styles.botaoTexto}>Compartilhar</Text>
                 </Pressable>
 
                 <Pressable
                   style={styles.botaoExcluir}
                   disabled={ocupado}
-                  onPress={() =>
-                    confirmarExclusao(visualizar)
-                  }
+                  onPress={() => confirmarExclusao(visualizar)}
                 >
-                  <Ionicons
-                    name="trash-outline"
-                    size={22}
-                    color="#FFFFFF"
-                  />
+                  <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
 
-                  <Text style={styles.botaoTexto}>
-                    Excluir
-                  </Text>
+                  <Text style={styles.botaoTexto}>Excluir</Text>
                 </Pressable>
               </View>
             </>
@@ -511,7 +445,7 @@ const styles = StyleSheet.create({
 
   header: {
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 30,
   },
 
   titulo: {
@@ -642,7 +576,7 @@ const styles = StyleSheet.create({
 
   lista: {
     paddingTop: 9,
-    paddingBottom: 4,
+    paddingBottom: 0,
   },
 
   linhaArquivos: {

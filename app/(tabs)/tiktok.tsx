@@ -15,7 +15,6 @@ import {
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import { WebView } from "react-native-webview";
 
 import Alerta from "../../components/Alerta";
@@ -28,7 +27,6 @@ type DadosAlerta = {
 
 export default function TikTokScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
 
   const recebido = useRef(false);
 
@@ -252,13 +250,14 @@ export default function TikTokScreen() {
       resizeMode="cover"
     >
       <ScrollView
+        style={{ flex: 1, marginBottom: insets.bottom + 70 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.container,
           {
             paddingTop: insets.top + 20,
-            paddingBottom: insets.bottom + 85,
+            paddingBottom: 10,
           },
         ]}
       >
@@ -400,24 +399,7 @@ export default function TikTokScreen() {
           </Text>
         </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.cardSalvos,
-            styles.card3D,
-            pressed && styles.pressionado,
-          ]}
-          onPress={() => router.push("./salvos")}
-        >
-          <Ionicons
-            name="folder-open"
-            size={32}
-            color="#009B36"
-          />
-
-          <Text style={styles.textoSalvos}>
-            Arquivos salvos
-          </Text>
-        </Pressable>
+        
       </ScrollView>
 
       <Modal
