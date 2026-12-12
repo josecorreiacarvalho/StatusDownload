@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 
 import {
   View,
@@ -38,6 +39,24 @@ export default function TikTokScreen() {
   const [mostrarSite, setMostrarSite] = useState(false);
   const [alerta, setAlerta] =
     useState<DadosAlerta | null>(null);
+
+  const { linkCompartilhado, compartilhamentoId } =
+    useLocalSearchParams<{
+      linkCompartilhado?: string;
+      compartilhamentoId?: string;
+    }>();
+
+  const ultimoCompartilhamento = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!linkCompartilhado || processando || baixando) return;
+
+    const id = compartilhamentoId || linkCompartilhado;
+    if (ultimoCompartilhamento.current === id) return;
+
+    ultimoCompartilhamento.current = id;
+    setLink(linkCompartilhado);
+  }, [linkCompartilhado, compartilhamentoId, processando, baixando]);
 
   function iniciarDownload() {
     if (processando || baixando) return;
@@ -386,11 +405,11 @@ export default function TikTokScreen() {
           </Text>
 
           <Text style={styles.instrucao}>
-            3. Selecione Copiar link.
+            3. Selecione StatusDownload ou copie o link.
           </Text>
 
           <Text style={styles.instrucao}>
-            4. Cole o link e toque em Baixar vídeo.
+            4. Confira o link e toque em Baixar vídeo.
           </Text>
 
           <Text style={styles.descricao}>

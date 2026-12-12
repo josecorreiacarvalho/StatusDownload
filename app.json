@@ -36,7 +36,13 @@
       ],
       "expo-font",
       "expo-sharing",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": ["text/plain"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,
